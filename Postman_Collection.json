@@ -1,0 +1,605 @@
+{
+	"info": {
+		"_postman_id": "cuotas-seguros-api",
+		"name": "Cuotas de Seguros API - Ejercicio 8",
+		"description": "Colección de Postman para probar la API de gestión de cuotas de seguros y cálculo de porcentajes",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Cuotas",
+			"item": [
+				{
+					"name": "1. Listar todas las cuotas",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/cuotas",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas"
+							]
+						},
+						"description": "Obtiene la lista completa de todas las cuotas de seguros registradas en el sistema."
+					},
+					"response": []
+				},
+				{
+					"name": "2. Crear nueva cuota",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombreCliente\": \"Juan Pérez\",\n  \"monto\": 45000\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/cuotas",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas"
+							]
+						},
+						"description": "Crea una nueva cuota de seguro en el sistema.\n\n**Campos requeridos:**\n- nombreCliente: Nombre completo del cliente (String)\n- monto: Monto del seguro (Number, debe ser mayor a 0)"
+					},
+					"response": []
+				},
+				{
+					"name": "3. Obtener cuota por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/cuotas/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas",
+								"1"
+							]
+						},
+						"description": "Obtiene la información de una cuota específica mediante su ID.\n\n**Parámetro:**\n- id: ID de la cuota (en la URL)"
+					},
+					"response": []
+				},
+				{
+					"name": "4. Actualizar cuota",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombreCliente\": \"Juan Pérez García\",\n  \"monto\": 50000\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/cuotas/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas",
+								"1"
+							]
+						},
+						"description": "Actualiza la información de una cuota existente.\n\n**Parámetro:**\n- id: ID de la cuota (en la URL)\n\n**Campos actualizables:**\n- nombreCliente: Nuevo nombre del cliente\n- monto: Nuevo monto del seguro"
+					},
+					"response": []
+				},
+				{
+					"name": "5. Eliminar cuota",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/cuotas/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas",
+								"1"
+							]
+						},
+						"description": "Elimina una cuota del sistema mediante su ID.\n\n**Parámetro:**\n- id: ID de la cuota a eliminar (en la URL)"
+					},
+					"response": []
+				},
+				{
+					"name": "6. Calcular cuota de seguro",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/cuotas/1/calcular",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas",
+								"1",
+								"calcular"
+							]
+						},
+						"description": "Calcula el porcentaje y monto de la cuota de seguro basado en el monto asegurado.\n\n**Lógica de cálculo (Ejercicio 8):**\n- Monto < $50,000: Cuota = 3%\n- Monto >= $50,000: Cuota = 2%\n\n**Parámetro:**\n- id: ID de la cuota (en la URL)\n\n**Respuesta incluye:**\n- cuotaMensual: Monto mensual a pagar\n- porcentaje: Porcentaje aplicado (2% o 3%)\n- nombreCliente: Nombre del cliente\n- montoAsegurado: Monto total del seguro"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints para gestionar cuotas de seguros y calcular porcentajes"
+		},
+		{
+			"name": "Ejemplos de Cálculo",
+			"item": [
+				{
+					"name": "Crear cuota con monto menor a $50,000 (3%)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 - Cuota creada', () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Respuesta contiene ID', () => {",
+									"    pm.expect(pm.response.json()).to.have.property('id');",
+									"});",
+									"",
+									"// Guardar ID para usar en otros requests",
+									"pm.environment.set('cuota_id_menor', pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombreCliente\": \"María González\",\n  \"monto\": 35000\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/cuotas",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas"
+							]
+						},
+						"description": "Ejemplo: Cliente con monto de $35,000 (menor a $50,000)\n\nCuota esperada: 3%\n- Monto asegurado: $35,000\n- Porcentaje: 3%\n- Cuota mensual: $1,050 ($35,000 × 0.03)"
+					},
+					"response": []
+				},
+				{
+					"name": "Calcular cuota para monto < $50,000",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 - Cálculo exitoso', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Porcentaje es 3%', () => {",
+									"    pm.expect(pm.response.json().porcentaje).to.eql(3);",
+									"});",
+									"",
+									"pm.test('Cuota mensual es correcta', () => {",
+									"    const data = pm.response.json();",
+									"    const cuotaEsperada = data.montoAsegurado * 0.03;",
+									"    pm.expect(data.cuotaMensual).to.eql(cuotaEsperada);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/cuotas/{{cuota_id_menor}}/calcular",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas",
+								"{{cuota_id_menor}}",
+								"calcular"
+							]
+						},
+						"description": "Calcula la cuota para un monto menor a $50,000 (aplica 3%)\n\nUsa el ID guardado del request anterior."
+					},
+					"response": []
+				},
+				{
+					"name": "Crear cuota con monto mayor/igual a $50,000 (2%)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 - Cuota creada', () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"// Guardar ID para usar en otros requests",
+									"pm.environment.set('cuota_id_mayor', pm.response.json().id);"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombreCliente\": \"Carlos Rodríguez\",\n  \"monto\": 75000\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/cuotas",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas"
+							]
+						},
+						"description": "Ejemplo: Cliente con monto de $75,000 (mayor o igual a $50,000)\n\nCuota esperada: 2%\n- Monto asegurado: $75,000\n- Porcentaje: 2%\n- Cuota mensual: $1,500 ($75,000 × 0.02)"
+					},
+					"response": []
+				},
+				{
+					"name": "Calcular cuota para monto >= $50,000",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 - Cálculo exitoso', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Porcentaje es 2%', () => {",
+									"    pm.expect(pm.response.json().porcentaje).to.eql(2);",
+									"});",
+									"",
+									"pm.test('Cuota mensual es correcta', () => {",
+									"    const data = pm.response.json();",
+									"    const cuotaEsperada = data.montoAsegurado * 0.02;",
+									"    pm.expect(data.cuotaMensual).to.eql(cuotaEsperada);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/cuotas/{{cuota_id_mayor}}/calcular",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas",
+								"{{cuota_id_mayor}}",
+								"calcular"
+							]
+						},
+						"description": "Calcula la cuota para un monto mayor/igual a $50,000 (aplica 2%)\n\nUsa el ID guardado del request anterior."
+					},
+					"response": []
+				},
+				{
+					"name": "Crear cuota en el límite ($50,000)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombreCliente\": \"Ana Martínez\",\n  \"monto\": 50000\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/cuotas",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas"
+							]
+						},
+						"description": "Ejemplo: Cliente con monto exacto de $50,000 (en el límite)\n\nCuota esperada: 2% (porque es >= $50,000)\n- Monto asegurado: $50,000\n- Porcentaje: 2%\n- Cuota mensual: $1,000 ($50,000 × 0.02)"
+					},
+					"response": []
+				}
+			],
+			"description": "Ejemplos prácticos con diferentes escenarios de montos y cálculos de cuotas"
+		},
+		{
+			"name": "Validaciones y Errores",
+			"item": [
+				{
+					"name": "Error - Sin nombre de cliente",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400 - Bad Request', () => {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test('Mensaje de error presente', () => {",
+									"    pm.expect(pm.response.json()).to.have.property('error');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"monto\": 40000\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/cuotas",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas"
+							]
+						},
+						"description": "Valida que el campo nombreCliente es requerido.\n\nEspera un error 400 Bad Request."
+					},
+					"response": []
+				},
+				{
+					"name": "Error - Sin monto",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400 - Bad Request', () => {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombreCliente\": \"Test Cliente\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/cuotas",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas"
+							]
+						},
+						"description": "Valida que el campo monto es requerido.\n\nEspera un error 400 Bad Request."
+					},
+					"response": []
+				},
+				{
+					"name": "Error - Monto negativo",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400 - Bad Request', () => {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombreCliente\": \"Test Cliente\",\n  \"monto\": -5000\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/cuotas",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas"
+							]
+						},
+						"description": "Valida que el monto debe ser mayor a 0.\n\nEspera un error 400 Bad Request."
+					},
+					"response": []
+				},
+				{
+					"name": "Error - Monto en cero",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400 - Bad Request', () => {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombreCliente\": \"Test Cliente\",\n  \"monto\": 0\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/cuotas",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas"
+							]
+						},
+						"description": "Valida que el monto no puede ser cero.\n\nEspera un error 400 Bad Request."
+					},
+					"response": []
+				},
+				{
+					"name": "Error - Cuota no encontrada",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 404 - Not Found', () => {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/api/cuotas/99999",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"api",
+								"cuotas",
+								"99999"
+							]
+						},
+						"description": "Valida que se retorna 404 cuando se busca una cuota que no existe.\n\nEspera un error 404 Not Found."
+					},
+					"response": []
+				}
+			],
+			"description": "Casos de prueba para validaciones y manejo de errores"
+		},
+		{
+			"name": "Utilidades",
+			"item": [
+				{
+					"name": "Bienvenida API",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								""
+							]
+						},
+						"description": "Endpoint de bienvenida para verificar que la API está funcionando correctamente."
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints de utilidad y verificación del sistema"
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3001",
+			"type": "string"
+		}
+	]
+}
